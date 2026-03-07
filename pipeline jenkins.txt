@@ -1,0 +1,211 @@
+first 
+
+pipeline {
+    agent any
+
+    stages {
+        stage('git checkout') {
+            steps {
+                git branch: 'config-sect', url: 'https://github.com/MAHAMMADG/fss-Retail-App_kubernetes.git'
+            }
+        }
+        
+        stage('docker build, tag & push'){
+            steps{
+                script{
+                    withDockerRegistry(credentialsId: 'docker-cred', toolName: 'docker') {
+                      sh 'docker build -t fss-retail-app:v1.0.1 .'
+                      sh 'docker tag fss-retail-app:v1.0.1 mahammad7/fss-retail-app:v1.0.1'
+                      sh 'docker push mahammad7/fss-retail-app:v1.0.1'
+                   }
+                }
+            }
+        }
+    }
+}
+
+
+second 
+
+pipeline {
+    agent any
+
+    stages {
+        stage('git checkout') {
+            steps {
+                git branch: 'config-sect', url: 'https://github.com/MAHAMMADG/fss-Retail-App_kubernetes.git'
+            }
+        }
+        
+        stage('docker build, tag & push'){
+            steps{
+                script{
+                    withDockerRegistry(credentialsId: 'docker-cred', toolName: 'docker') {
+                      sh 'docker build -t fss-retail-app:v1.0.1 .'
+                      sh 'docker tag fss-retail-app:v1.0.1 mahammad7/fss-retail-app:v1.0.1'
+                      sh 'docker push mahammad7/fss-retail-app:v1.0.1'
+                   }
+                }
+            }
+        }
+        stage('deploy to container'){
+            steps {
+                sh 'docker run -d --name retail-app -p 3130:3130 mahammad7/fss-retail-app:v1.0.1'
+            }
+        }
+    }
+}
+
+
+third 
+
+
+pipeline {
+    agent any
+
+    stages {
+        stage('git checkout') {
+            steps {
+                git branch: 'config-sect', url: 'https://github.com/MAHAMMADG/fss-Retail-App_kubernetes.git'
+            }
+        }
+        
+        stage('docker build, tag & push'){
+            steps{
+                script{
+                    withDockerRegistry(credentialsId: 'docker-cred', toolName: 'docker') {
+                      sh 'docker build -t fss-retail-app:v1.0.1 .'
+                      sh 'docker tag fss-retail-app:v1.0.1 mahammad7/fss-retail-app:v1.0.1'
+                      sh 'docker push mahammad7/fss-retail-app:v1.0.1'
+                   }
+                }
+            }
+        }
+        stage('deploy to container'){
+            steps {
+                sh 'docker-compose up -d'
+            }
+        }
+    }
+}
+
+
+fourth
+
+
+pipeline {
+    agent any
+
+    stages {
+        stage('git checkout') {
+            steps {
+                git branch: 'config-sect', url: 'https://github.com/MAHAMMADG/fss-Retail-App_kubernetes.git'
+            }
+        }
+        
+        stage('docker build, tag & push'){
+            steps{
+                script{
+                    withDockerRegistry(credentialsId: 'docker-cred', toolName: 'docker') {
+                      sh 'docker build -t fss-retail-app:v1.0.1 .'
+                      sh 'docker tag fss-retail-app:v1.0.1 mahammad7/fss-retail-app:v1.0.1'
+                      sh 'docker push mahammad7/fss-retail-app:v1.0.1'
+                   }
+                }
+            }
+        }
+        stage('deploy to container'){
+            steps {
+                sh 'docker-compose down'
+            }
+        }
+    }
+}
+
+
+
+pipeline {
+    agent any
+
+    stages {
+        stage('git checkout') {
+            steps {
+                git branch: 'stateful-set', url: 'https://github.com/Msocial123/fss-Retail-App_kubernetes.git'
+            }
+        }
+        
+        stage('docker build, tag & push'){
+            steps{
+                script{
+                    withDockerRegistry(credentialsId: 'docker-cred', toolName: 'docker') {
+                      sh 'docker build -t fss-retail-app:v1.0.1 .'
+                      sh 'docker tag fss-retail-app:v1.0.1 muralisocial123/fss-retail-app:v1.0.1'
+                      sh 'docker push muralisocial123/fss-retail-app:v1.0.1'
+                   }
+                }
+            }
+        }
+        stage('deploy to container'){
+            steps {
+                sh 'docker run -d --name retail-app -p 3130:3130 muralisocial123/fss-retail-app:v1.0.1'
+            }
+        }
+    }
+}
+
+
+
+# For docker login failed error in jenkins pipeline, run below commands on jenkins VM only.
+ 
+sudo usermod -aG docker jenkins
+sudo systemctl restart Jenkins
+
+
+
+pipeline {
+    agent any
+ 
+    stages {
+        stage('git checkout') {
+            steps {
+                git branch: 'config-sect', url: 'https://github.com/RithikaMurugannn/fss-Retail-App_kubernetes.git'
+            }
+        }
+        stage('docker build, tag & push'){
+            steps{
+                script{
+                    withDockerRegistry(credentialsId: 'docker-cred', toolName: 'docker') {
+                      sh 'docker build -t fss-retail-app:v1.0.0 .'
+                      sh 'docker tag fss-retail-app:v1.0.0 rithika17/fss-retail-app:v1.0.0'
+                      sh 'docker push rithika17/fss-retail-app:v1.0.0'
+                   }
+                }
+            }
+        }
+        stage('deploy to compose'){
+            steps{
+                //sh 'docker-compose up -d '
+                sh 'docker-compose down'
+            }
+        }
+        stage('deploy to eks'){
+            steps{
+                script{
+                    dir('k8s-manifests') {
+                       withKubeConfig(caCertificate: '', clusterName: '', contextName: '', credentialsId: 'kube-config', namespace: '', restrictKubeConfigAccess: false, serverUrl: '') {
+                         sh 'kubectl apply -f configmap.yaml'
+                         sh 'kubectl apply -f secret.yaml'
+                         sh 'kubectl apply -f retail-mongodb-deployment.yaml'
+                         sh 'kubectl apply -f retail-mongodb-svc.yaml'
+                         sh 'kubectl apply -f retail-app-deployment.yaml'
+                         sh 'kubectl apply -f retail-app-svc.yaml'
+                     }
+                   }
+                }
+            }
+        }
+    }
+}
+
+
+
